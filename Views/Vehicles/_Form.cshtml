@@ -1,0 +1,33 @@
+@model Vehicle
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="LicensePlate" class="form-label"></label>
+    <input asp-for="LicensePlate" class="form-control" />
+    <span asp-validation-for="LicensePlate" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Make" class="form-label"></label>
+        <input asp-for="Make" class="form-control" />
+        <span asp-validation-for="Make" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Model" class="form-label"></label>
+        <input asp-for="Model" class="form-control" />
+        <span asp-validation-for="Model" class="text-danger"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Year" class="form-label"></label>
+    <input asp-for="Year" type="number" class="form-control" />
+    <span asp-validation-for="Year" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="CustomerId" class="form-label"></label>
+    <select asp-for="CustomerId" asp-items="(SelectList)ViewBag.Customers" class="form-select">
+        <option value="0">– válassz –</option>
+    </select>
+    <span asp-validation-for="CustomerId" class="text-danger"></span>
+</div>
+<button class="btn btn-primary">Mentés</button>
+<a class="btn btn-link" asp-action="Index">Mégse</a>

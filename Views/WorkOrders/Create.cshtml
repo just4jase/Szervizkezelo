@@ -1,0 +1,25 @@
+@model WorkOrderCreateVm
+@{ ViewData["Title"] = "Új munkalap"; }
+<h2>Új munkalap</h2>
+<form asp-action="Create" method="post" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="VehicleId" class="form-label"></label>
+        <select asp-for="VehicleId" asp-items="(SelectList)ViewBag.Vehicles" class="form-select">
+            <option value="0">– válassz járművet –</option>
+        </select>
+        <span asp-validation-for="VehicleId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="HourlyRate" class="form-label"></label>
+        <input asp-for="HourlyRate" type="number" step="500" class="form-control" />
+        <span asp-validation-for="HourlyRate" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">Munkalap létrehozása</button>
+    <a class="btn btn-link" asp-action="Index">Mégse</a>
+</form>

@@ -1,0 +1,25 @@
+@model List<Customer>
+@{ ViewData["Title"] = "Ügyfelek"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Ügyfelek</h2>
+    <a class="btn btn-primary" asp-action="Create">Új ügyfél</a>
+</div>
+<form method="get" class="mb-3 d-flex gap-2">
+    <input name="q" value="@ViewData["q"]" class="form-control" placeholder="Keresés névre vagy telefonszámra" />
+    <button class="btn btn-outline-secondary">Keresés</button>
+</form>
+<table class="table table-hover bg-white">
+    <thead><tr><th>Név</th><th>Telefon</th><th>E-mail</th><th>Járművek</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Name</td>
+            <td>@c.Phone</td>
+            <td>@c.Email</td>
+            <td>@c.Vehicles.Count</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@c.Id">Szerkesztés</a></td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,38 @@
+@model DashboardVm
+@{ ViewData["Title"] = "Áttekintés"; }
+<h2 class="mb-3">Áttekintés</h2>
+<div class="row g-3 mb-4">
+    @foreach (var s in Enum.GetValues<WorkOrderStatus>())
+    {
+        <div class="col-6 col-md">
+            <a class="text-decoration-none" asp-controller="WorkOrders" asp-action="Index" asp-route-status="@((int)s)">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <div class="display-6">@(Model.Counts.TryGetValue(s, out var n) ? n : 0)</div>
+                        <span class="badge @StatusText.Badge(s)">@StatusText.Of(s)</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="card">
+    <div class="card-header">⚠️ Alacsony készletű alkatrészek</div>
+    @if (Model.LowStock.Count == 0)
+    {
+        <div class="card-body text-muted">Minden alkatrészből van elegendő készlet.</div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush">
+            @foreach (var p in Model.LowStock)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>@p.Name <small class="text-muted">(@p.Sku)</small></span>
+                    <span class="badge bg-danger">@p.StockQty db (min. @p.MinStock)</span>
+                </li>
+            }
+        </ul>
+    }
+</div>

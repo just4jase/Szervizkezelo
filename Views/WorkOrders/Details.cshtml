@@ -1,0 +1,129 @@
+@model WorkOrderDetailsVm
+@{
+    var o = Model.Order;
+    ViewData["Title"] = $"Munkalap #{o.Id}";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Munkalap #@o.Id <span class="badge @StatusText.Badge(o.Status)">@StatusText.Of(o.Status)</span></h2>
+    <a class="btn btn-outline-secondary" asp-action="Index">← Lista</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-7">
+        <div class="card h-100"><div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Jármű</dt><dd class="col-sm-8">@o.Vehicle?.LicensePlate – @o.Vehicle?.Make @o.Vehicle?.Model (@o.Vehicle?.Year)</dd>
+                <dt class="col-sm-4">Ügyfél</dt><dd class="col-sm-8">@o.Vehicle?.Customer?.Name, @o.Vehicle?.Customer?.Phone</dd>
+                <dt class="col-sm-4">Hibaleírás</dt><dd class="col-sm-8">@o.Description</dd>
+                <dt class="col-sm-4">Szerelő</dt><dd class="col-sm-8">@(o.Mechanic?.FullName ?? "még nincs kijelölve")</dd>
+                <dt class="col-sm-4">Létrehozva</dt><dd class="col-sm-8">@o.CreatedAt.ToString("yyyy.MM.dd HH:mm")</dd>
+                @if (o.ClosedAt != null)
+                {
+                    <dt class="col-sm-4">Lezárva</dt><dd class="col-sm-8">@o.ClosedAt.Value.ToString("yyyy.MM.dd HH:mm")</dd>
+                }
+            </dl>
+        </div></div>
+    </div>
+    <div class="col-md-5">
+        <div class="card h-100"><div class="card-body">
+            <h6>Állapot módosítása</h6>
+            @if (Model.AllowedTransitions.Count == 0)
+            {
+                <p class="text-muted mb-0">Ebben az állapotban a szerepköröddel nincs elérhető művelet.</p>
+            }
+            else
+            {
+                @foreach (var t in Model.AllowedTransitions)
+                {
+                    <form asp-action="ChangeStatus" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@o.Id" />
+                        <input type="hidden" name="target" value="@((int)t)" />
+                        <button class="btn btn-sm @(t == WorkOrderStatus.Cancelled ? "btn-outline-danger" : "btn-primary") mb-1"
+                                onclick="@(t == WorkOrderStatus.Cancelled ? "return confirm('Biztosan visszavonod a munkalapot? Az alkatrészek visszakerülnek a készletre.')" : "")">
+                            @StatusText.Action(t)
+                        </button>
+                    </form>
+                }
+            }
+        </div></div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Felhasznált alkatrészek</div>
+    <table class="table mb-0">
+        <thead><tr><th>Alkatrész</th><th class="text-end">Egységár</th><th class="text-end">Mennyiség</th><th class="text-end">Összesen</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var i in o.Items)
+        {
+            <tr>
+                <td>@i.Part?.Name <small class="text-muted">(@i.Part?.Sku)</small></td>
+                <td class="text-end">@Money.Ft(i.UnitPrice)</td>
+                <td class="text-end">@i.Quantity</td>
+                <td class="text-end">@Money.Ft(i.Quantity * i.UnitPrice)</td>
+                <td class="text-end">
+                    @if (Model.CanEditItems)
+                    {
+                        <form asp-action="RemovePart" method="post">
+                            <input type="hidden" name="id" value="@o.Id" />
+                            <input type="hidden" name="itemId" value="@i.Id" />
+                            <button class="btn btn-sm btn-outline-danger">Törlés</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (o.Items.Count == 0)
+        {
+            <tr><td colspan="5" class="text-muted">Még nincs felvett alkatrész.</td></tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.CanEditItems)
+    {
+        <div class="card-body border-top">
+            <form asp-action="AddPart" method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="id" value="@o.Id" />
+                <div class="col-md-7">
+                    <label class="form-label">Alkatrész hozzáadása</label>
+                    <select name="partId" asp-items="Model.Parts" class="form-select"></select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Db</label>
+                    <input type="number" name="quantity" value="1" min="1" class="form-control" />
+                </div>
+                <div class="col-md-3"><button class="btn btn-primary w-100">Hozzáadás</button></div>
+            </form>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h6>Munkaidő</h6>
+            @if (Model.CanEditItems)
+            {
+                <form asp-action="SetLabor" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="id" value="@o.Id" />
+                    <input type="number" name="hours" value="@o.LaborHours.ToString("0.##")" step="0.25" min="0" class="form-control" />
+                    <button class="btn btn-outline-primary">Mentés</button>
+                </form>
+                <small class="text-muted">Az „Elkészült” állapothoz kötelező a munkaóra megadása.</small>
+            }
+            else
+            {
+                <p class="mb-0">@o.LaborHours.ToString("0.##") óra</p>
+            }
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h6>Költségösszesítő</h6>
+            <div class="d-flex justify-content-between"><span>Alkatrészek</span><span>@Money.Ft(o.PartsTotal)</span></div>
+            <div class="d-flex justify-content-between"><span>Munkadíj (@o.LaborHours.ToString("0.##") óra × @Money.Ft(o.HourlyRate))</span><span>@Money.Ft(o.LaborTotal)</span></div>
+            <hr />
+            <div class="d-flex justify-content-between fs-5 fw-bold"><span>Végösszeg</span><span>@Money.Ft(o.Total)</span></div>
+        </div></div>
+    </div>
+</div>

@@ -1,0 +1,6 @@
+@model Vehicle
+@{ ViewData["Title"] = "Új jármű"; }
+<h2>Új jármű</h2>
+<form asp-action="Create" method="post" class="col-md-6">
+    <partial name="_Form" model="Model" />
+</form>

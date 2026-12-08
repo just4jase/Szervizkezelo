@@ -1,0 +1,50 @@
+@model List<WorkOrder>
+@{
+    ViewData["Title"] = "Munkalapok";
+    var status = (WorkOrderStatus?)ViewBag.Status;
+    bool mine = (bool)ViewBag.Mine;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Munkalapok</h2>
+    @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Receptionist))
+    {
+        <a class="btn btn-primary" asp-action="Create">Új munkalap</a>
+    }
+</div>
+<form method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-auto">
+        <select name="status" class="form-select">
+            <option value="">Minden állapot</option>
+            @foreach (var s in Enum.GetValues<WorkOrderStatus>())
+            {
+                <option value="@((int)s)" selected="@(status == s)">@StatusText.Of(s)</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto form-check ms-2">
+        <input type="checkbox" class="form-check-input" id="mine" name="mine" value="true" checked="@mine" />
+        <label class="form-check-label" for="mine">Csak a saját munkalapjaim</label>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Szűrés</button></div>
+</form>
+<table class="table table-hover bg-white">
+    <thead>
+        <tr><th>#</th><th>Jármű</th><th>Ügyfél</th><th>Hibaleírás</th><th>Szerelő</th><th>Állapot</th><th>Létrehozva</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var o in Model)
+    {
+        <tr>
+            <td>@o.Id</td>
+            <td>@o.Vehicle?.LicensePlate</td>
+            <td>@o.Vehicle?.Customer?.Name</td>
+            <td>@o.Description</td>
+            <td>@(o.Mechanic?.FullName ?? "–")</td>
+            <td><span class="badge @StatusText.Badge(o.Status)">@StatusText.Of(o.Status)</span></td>
+            <td>@o.CreatedAt.ToString("yyyy.MM.dd HH:mm")</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@o.Id">Megnyitás</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.Count == 0) { <p class="text-muted">Nincs a feltételnek megfelelő munkalap.</p> }
