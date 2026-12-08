@@ -1,0 +1,7 @@
+@model Part
+@{ ViewData["Title"] = "Alkatrész szerkesztése"; }
+<h2>Alkatrész szerkesztése</h2>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="col-md-6">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_Form" model="Model" />
+</form>
